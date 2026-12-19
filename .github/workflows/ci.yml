@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+env:
+  PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+  PREFECT_LOGGING_LEVEL: "WARNING"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Backfill the bundled example week
+        run: |
+          python examples/make_data.py drops
+          etlflow backfill --db orders.db --src drops --start 2026-12-01 --end 2026-12-07 --retry-delay 0 || test $? -eq 1
+          etlflow backfill --db orders.db --src drops --start 2026-12-01 --end 2026-12-04
+          etlflow status --db orders.db
