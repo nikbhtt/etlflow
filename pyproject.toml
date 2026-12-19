@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "etlflow"
+version = "0.1.0"
+description = "Daily CSV-drop ETL orchestrated with Prefect: retries for flaky sources, row-level rejects, idempotent partition loads and a backfill CLI"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Nikhil Bhatt" }]
+requires-python = ">=3.10"
+dependencies = ["prefect>=3,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+etlflow = "etlflow.cli:main"
+
+[tool.setuptools]
+packages = ["etlflow"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
